@@ -3,6 +3,8 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, X, Sparkles } from 'lucide-react';
 import GlobalSearchBar from '@/components/GlobalSearchBar';
+import CartButton from '@/components/CartButton';
+
 import ProductCard from '@/components/ProductCard';
 
 const JEWELLERY_WINGS = [
@@ -36,9 +38,12 @@ export default function Home() {
 
         <GlobalSearchBar onSelectProduct={(product) => setSelectedProduct(product)} />
 
-        <Link href="/vendor/login" className="text-xs font-bold px-4 py-1.5 rounded-lg transition shrink-0" style={{ background: 'linear-gradient(90deg, #d4af37, #f9e077)', color: '#2d1b4e' }}>
-          Merchant Portal
-        </Link>
+        <div className="flex items-center gap-2 shrink-0">
+          <CartButton />
+          <Link href="/vendor/login" className="text-xs font-bold px-4 py-1.5 rounded-lg transition shrink-0" style={{ background: 'linear-gradient(90deg, #d4af37, #f9e077)', color: '#2d1b4e' }}>
+            Merchant Portal
+          </Link>
+        </div>
       </header>
 
       {/* Product modal */}

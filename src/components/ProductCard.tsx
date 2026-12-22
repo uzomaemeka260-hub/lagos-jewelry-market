@@ -1,6 +1,7 @@
 'use client';
 import React, { useState } from 'react';
-import { ShoppingBag, ArrowLeft, Plus, Minus, MessageSquare } from 'lucide-react';
+import { ShoppingBag, ArrowLeft, MessageSquare } from 'lucide-react';
+import { useCart } from '@/lib/cart-context';
 
 interface ProductCardProps {
   item: {
@@ -19,19 +20,24 @@ interface ProductCardProps {
 }
 
 export default function ProductCard({ item, onImageClick }: ProductCardProps) {
-  const [quantity, setQuantity] = useState<number>(0);
-  const [checkoutMode, setCheckoutMode] = useState<boolean>(false);
-  const [customerName, setCustomerName] = useState<string>('');
-  const [address, setAddress] = useState<string>('');
-
+  const { items, addToCart, openCart } = useCart();
+  const [checkoutMode, setCheckoutMode] = useState(false);
+  const [customerName, setCustomerName] = useState('');
+  const [address, setAddress] = useState('');
 
   const unitPrice = typeof item.price === 'string' ? parseFloat(item.price) : item.price;
-  const totalPrice = unitPrice * quantity;
+  const cartItem = items.find((i) => i.id === item.id);
+  const quantity = cartItem?.quantity ?? 0;
+  const totalPrice = unitPrice * (quantity || 1);
+
+  const handleAddToBasket = () => {
+    addToCart({ ...item, price: unitPrice });
+    openCart();
+  };
 
   const handleWhatsAppCheckoutRedirect = (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Builds the text template and appends the Supabase image link at the bottom to trigger a photo card preview
     const orderMessage =
       `🇳🇬 *LAGOS JEWELRY MARKET - NEW ORDER*
 
@@ -43,7 +49,7 @@ Hello *${item.vendors.store_name}*, I want to purchase an item from your stall d
 🔢 *Quantity Selected:* ${quantity} pcs
 💰 *Unit Price:* ₦${unitPrice.toLocaleString()}
 ──────────────────
-💵 *TOTAL AMOUNT:* ₦${totalPrice.toLocaleString()}
+💵 *TOTAL AMOUNT:* ₦${(unitPrice * quantity).toLocaleString()}
 
 👤 *Customer Name:* ${customerName}
 🚚 *Delivery Address:* ${address}
@@ -58,7 +64,6 @@ _Please confirm availability and send your bank account details for final paymen
 
     window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
     setCheckoutMode(false);
-    setQuantity(0);
   };
 
   return (
@@ -71,6 +76,11 @@ _Please confirm availability and send your bank account details for final paymen
               {item.sub_category}
             </span>
             <span className="absolute bottom-2 right-2 bg-black/50 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-md">🔍 Tap to zoom</span>
+            {quantity > 0 && (
+              <span className="absolute top-2 right-2 w-5 h-5 rounded-full text-[10px] font-black flex items-center justify-center" style={{ background: '#db2777', color: '#fff' }}>
+                {quantity}
+              </span>
+            )}
           </div>
 
           <div className="mt-4 flex-grow flex flex-col justify-between">
@@ -78,35 +88,20 @@ _Please confirm availability and send your bank account details for final paymen
               <h3 className="font-bold text-sm text-neutral-800 line-clamp-1">{item.name}</h3>
               <p className="text-xs text-neutral-400 mt-0.5">Stall: {item.vendors.stall_number} ({item.vendors.store_name})</p>
             </div>
-
-            <div>
-              <div className="mt-2 text-base font-black text-neutral-900">₦{unitPrice.toLocaleString()}</div>
-              <div className="mt-3 flex items-center justify-between border border-neutral-200 p-1.5 rounded-xl bg-neutral-50">
-                <span className="text-[11px] font-bold text-neutral-500 uppercase ml-2">Qty</span>
-                <div className="flex items-center gap-2">
-                  <button type="button" onClick={() => setQuantity(Math.max(0, quantity - 1))} className="w-6 h-6 bg-white border border-neutral-200 rounded-md flex items-center justify-center hover:bg-neutral-100 cursor-pointer">
-                    <Minus className="w-3 h-3 text-neutral-600" />
-                  </button>
-                  <span className="text-xs font-bold text-neutral-800 w-4 text-center">{quantity}</span>
-                  <button type="button" onClick={() => setQuantity(quantity + 1)} className="w-6 h-6 bg-white border border-neutral-200 rounded-md flex items-center justify-center hover:bg-neutral-100 cursor-pointer">
-                    <Plus className="w-3 h-3 text-neutral-600" />
-                  </button>
-                </div>
-              </div>
-            </div>
+            <div className="mt-2 text-base font-black text-neutral-900">₦{unitPrice.toLocaleString()}</div>
           </div>
 
           {quantity === 0 ? (
-            <button type="button" onClick={() => setQuantity(1)} className="mt-4 w-full bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer shadow-xs">
+            <button type="button" onClick={handleAddToBasket} className="mt-4 w-full bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer shadow-xs">
               <ShoppingBag className="w-3.5 h-3.5" /> Add to Basket
             </button>
           ) : (
             <div className="mt-4 flex gap-2">
-              <button type="button" onClick={() => setQuantity(quantity + 1)} className="flex-1 bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-bold py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer border border-neutral-200">
-                <Plus className="w-3.5 h-3.5" /> Add More
+              <button type="button" onClick={handleAddToBasket} className="flex-1 bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer shadow-xs">
+                <ShoppingBag className="w-3.5 h-3.5" /> Add to Basket ({quantity})
               </button>
               <button type="button" onClick={() => setCheckoutMode(true)} className="flex-1 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer shadow-xs">
-                <ShoppingBag className="w-3.5 h-3.5" /> Checkout • ₦{totalPrice.toLocaleString()}
+                Checkout
               </button>
             </div>
           )}
@@ -121,7 +116,7 @@ _Please confirm availability and send your bank account details for final paymen
               </button>
             </div>
             <p className="text-[11px] font-semibold text-neutral-600 bg-neutral-50 border border-neutral-200 p-2 rounded-lg mb-2">
-              Order Subtotal: {quantity}x {item.name} (₦{totalPrice.toLocaleString()})
+              Order Subtotal: {quantity}x {item.name} (₦{(unitPrice * quantity).toLocaleString()})
             </p>
             <div className="space-y-2">
               <div>

@@ -5,6 +5,7 @@ import ProductCard from '@/components/ProductCard';
 import Link from 'next/link';
 import { ArrowLeft, HelpCircle, Sparkles, ArrowRight } from 'lucide-react';
 import WingPageClient from '@/components/WingPageClient';
+import CartButton from '@/components/CartButton';
 
 interface PageProps {
   params: Promise<{ wing: string }>;
@@ -84,6 +85,7 @@ export default async function MarketWingPage({ params, searchParams }: PageProps
           </div>
           <span className="text-xs font-black tracking-widest uppercase gold-glitter">Lagos Jewelry Market</span>
         </div>
+        <CartButton />
         <Link
           href={catFilter ? `/market-hub/${currentWingSlug}?item=${itemFilter}` : itemFilter ? `/market-hub/${currentWingSlug}` : '/'}
           className="text-xs font-bold flex items-center gap-1 transition"
