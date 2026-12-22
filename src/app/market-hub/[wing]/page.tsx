@@ -51,6 +51,18 @@ const BRAND_INFO: Record<string, {
       { label: 'JBL Long Set', subcat: 'jbl long set', price: '₦10,000', icon: '👑' },
     ]
   },
+  'steel-market': {
+    headline: '⚙️ Steel Jewelry Market',
+    description: 'The Steel Jewelry Market offers a wide range of durable stainless steel pieces that maintain their shine without tarnishing. From nose rings and wedding bands to fashionable necklaces and earrings — all built to last and perfect for everyday wear.',
+    categories: [
+      { label: 'Nose Rings', subcat: 'nose rings', price: '₦2,500', icon: '💍' },
+      { label: 'Wedding & Fashion Rings', subcat: 'wedding and fashion rings', price: '₦3,500', icon: '💒' },
+      { label: 'Steel Necklace', subcat: 'steel necklace', price: '₦4,000', icon: '📿' },
+      { label: 'Hand & Leg Chain', subcat: 'hand and leg chain', price: '₦4,500', icon: '⛓️' },
+      { label: 'Steel Style & Fashion Neck Piece', subcat: 'steel neck piece', price: '₦5,000', icon: '✨' },
+      { label: 'Steel Fashion & Tondo Earrings', subcat: 'steel and tondo earrings', price: '₦3,000', icon: '🌀' },
+    ]
+  },
 };
 
 export default async function MarketWingPage({ params, searchParams }: PageProps) {
@@ -60,8 +72,8 @@ export default async function MarketWingPage({ params, searchParams }: PageProps
   const wing = await getWingBySlug(currentWingSlug);
   const products = wing ? await getProductsByWingId(wing.id) : null;
 
-  const brandKey = itemFilter?.toLowerCase();
-  const brandData = brandKey ? BRAND_INFO[brandKey] : null;
+  const brandKey = itemFilter?.toLowerCase() ?? currentWingSlug;
+  const brandData = BRAND_INFO[brandKey] ?? null;
 
   // Filter products by sub-category when cat is selected
   const filtered = catFilter && products
@@ -87,7 +99,7 @@ export default async function MarketWingPage({ params, searchParams }: PageProps
         </div>
         <CartButton />
         <Link
-          href={catFilter ? `/market-hub/${currentWingSlug}?item=${itemFilter}` : itemFilter ? `/market-hub/${currentWingSlug}` : '/'}
+          href={catFilter ? (itemFilter ? `/market-hub/${currentWingSlug}?item=${itemFilter}` : `/market-hub/${currentWingSlug}`) : itemFilter ? `/market-hub/${currentWingSlug}` : '/'}
           className="text-xs font-bold flex items-center gap-1 transition"
           style={{ color: '#f9e077' }}
         >
@@ -122,7 +134,10 @@ export default async function MarketWingPage({ params, searchParams }: PageProps
               {brandData.categories.map((cat) => (
                 <Link
                   key={cat.subcat}
-                  href={`/market-hub/${currentWingSlug}?item=${itemFilter}&cat=${encodeURIComponent(cat.subcat)}`}
+                  href={itemFilter
+                    ? `/market-hub/${currentWingSlug}?item=${itemFilter}&cat=${encodeURIComponent(cat.subcat)}`
+                    : `/market-hub/${currentWingSlug}?cat=${encodeURIComponent(cat.subcat)}`
+                  }
                   className="group relative rounded-3xl overflow-hidden transition hover:scale-[1.03] duration-200"
                   style={{ border: '2.5px solid #d4af37', boxShadow: '0 6px 30px rgba(219,39,119,0.15), 0 2px 10px rgba(212,175,55,0.2)' }}
                 >
