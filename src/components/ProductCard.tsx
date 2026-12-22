@@ -19,7 +19,7 @@ interface ProductCardProps {
 }
 
 export default function ProductCard({ item, onImageClick }: ProductCardProps) {
-  const [quantity, setQuantity] = useState<number>(1);
+  const [quantity, setQuantity] = useState<number>(0);
   const [checkoutMode, setCheckoutMode] = useState<boolean>(false);
   const [customerName, setCustomerName] = useState<string>('');
   const [address, setAddress] = useState<string>('');
@@ -58,7 +58,7 @@ _Please confirm availability and send your bank account details for final paymen
 
     window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
     setCheckoutMode(false);
-    setQuantity(1);
+    setQuantity(0);
   };
 
   return (
@@ -84,7 +84,7 @@ _Please confirm availability and send your bank account details for final paymen
               <div className="mt-3 flex items-center justify-between border border-neutral-200 p-1.5 rounded-xl bg-neutral-50">
                 <span className="text-[11px] font-bold text-neutral-500 uppercase ml-2">Qty</span>
                 <div className="flex items-center gap-2">
-                  <button type="button" onClick={() => setQuantity(Math.max(1, quantity - 1))} className="w-6 h-6 bg-white border border-neutral-200 rounded-md flex items-center justify-center hover:bg-neutral-100 cursor-pointer">
+                  <button type="button" onClick={() => setQuantity(Math.max(0, quantity - 1))} className="w-6 h-6 bg-white border border-neutral-200 rounded-md flex items-center justify-center hover:bg-neutral-100 cursor-pointer">
                     <Minus className="w-3 h-3 text-neutral-600" />
                   </button>
                   <span className="text-xs font-bold text-neutral-800 w-4 text-center">{quantity}</span>
@@ -96,9 +96,20 @@ _Please confirm availability and send your bank account details for final paymen
             </div>
           </div>
 
-          <button type="button" onClick={() => setCheckoutMode(true)} className="mt-4 w-full bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer shadow-xs">
-            <ShoppingBag className="w-3.5 h-3.5" /> Checkout • ₦{totalPrice.toLocaleString()}
-          </button>
+          {quantity === 0 ? (
+            <button type="button" onClick={() => setQuantity(1)} className="mt-4 w-full bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer shadow-xs">
+              <ShoppingBag className="w-3.5 h-3.5" /> Add to Basket
+            </button>
+          ) : (
+            <div className="mt-4 flex gap-2">
+              <button type="button" onClick={() => setQuantity(quantity + 1)} className="flex-1 bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-bold py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer border border-neutral-200">
+                <Plus className="w-3.5 h-3.5" /> Add More
+              </button>
+              <button type="button" onClick={() => setCheckoutMode(true)} className="flex-1 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer shadow-xs">
+                <ShoppingBag className="w-3.5 h-3.5" /> Checkout • ₦{totalPrice.toLocaleString()}
+              </button>
+            </div>
+          )}
         </>
       ) : (
         <form onSubmit={handleWhatsAppCheckoutRedirect} className="space-y-3 text-left h-full flex flex-col justify-between">

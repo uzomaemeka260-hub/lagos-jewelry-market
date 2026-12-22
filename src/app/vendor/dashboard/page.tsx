@@ -6,7 +6,7 @@ import ImageCompressor from '@/components/ImageCompressor';
 import { ShieldCheck, PlusCircle, LogOut } from 'lucide-react';
 
 const MARKET_TAXONOMY = [
-  { id: 'ates-gold', name: 'Ates Gold Market', subs: ['Xuping', 'Sunbelle', 'CF', 'JBL', 'DS'] },
+  { id: 'ates-gold', name: 'Ates Gold Market', subs: ['Xuping', 'Sunbelle Earring', 'Sunbelle Earring & Pendant', 'Sunbelle Chains', 'Sunbelle Hand Beads & Bangle', 'CF', 'JBL', 'DS'] },
   { id: 'steel-market', name: 'Steel Market', subs: ['Children Set', 'Adult Set', 'Earring & Pendant Set', 'Steel Earring', 'Steel Handchain', 'Necklace', 'Bracelet', 'Cubana'] },
   { id: 'fashion-jewelleries', name: 'Fashion Jewelleries', subs: ['Earring & Pendant', 'Earrings', 'Chains'] },
   { id: 'zirconia', name: 'Zirconia Market', subs: ['Stone Earring & Pendant', 'Zirconia Earrings'] },

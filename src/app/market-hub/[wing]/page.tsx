@@ -22,6 +22,8 @@ const BRAND_INFO: Record<string, {
     categories: [
       { label: 'Sunbelle Earring', subcat: 'sunbelle earring', price: '₦5,000', icon: '💛' },
       { label: 'Sunbelle Earring & Pendant', subcat: 'sunbelle earring and pendant', price: '₦8,000', icon: '💎' },
+      { label: 'Sunbelle Chains', subcat: 'sunbelle chains', price: '₦8,000', icon: '⛓️' },
+      { label: 'Sunbelle Hand Beads & Bangle', subcat: 'sunbelle hand beads and bangle', price: '₦5,000', icon: '📿' },
     ]
   },
   xuping: {
